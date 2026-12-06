@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LikertStudio DL · Generador de Cuestionarios Metodológicos (1–5)</title>
+  <style>
+    :root {
+      --bg-app: #fdf8fb;
+      --bg-surface: #ffffff;
+      --bg-soft: #f7f2fc;
+      --bg-mint: #effaf5;
+      --bg-peach: #fff5ee;
+      --bg-sky: #eef6ff;
+      --bg-rose: #fff0f5;
+      --text-main: #2d2638;
+      --text-muted: #675e78;
+      --border-soft: #e6dcf2;
+      --accent-plum: #8b6bb1;
+      --accent-plum-dark: #6c4d93;
+      --accent-rose: #c96b96;
+      --accent-teal: #3f9683;
+      --accent-amber: #c4853b;
+      --shadow-sm: 0 4px 16px rgba(108, 77, 147, 0.06);
+      --shadow-md: 0 10px 28px rgba(108, 77, 147, 0.10);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: linear-gradient(160deg, #fdf7fb 0%, #f5f0fc 50%, #f2f9f7 100%);
+      color: var(--text-main);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, #e7d8fa, #ffdbe9);
+      border: 1px solid #d7c3f2;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      color: var(--accent-plum-dark);
+      font-size: 0.95rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .brand-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 8px 13px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-soft);
+      color: var(--text-main);
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #9c7ac7, #805eb0);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #8e6ab9, #6e4d9e);
+    }
+
+    .btn-mint {
+      background: #dff5ec;
+      color: #1f6b5b;
+      border-color: #bce7d5;
+    }
+
+    .btn-rose {
+      background: #ffe3ee;
+      color: #8f375e;
+      border-color: #f8c6da;
+    }
+
+    .btn-sky {
+      background: #e3f0ff;
+      color: #2c5c8f;
+      border-color: #c5defc;
+    }
+
+    .btn-peach {
+      background: #ffebd9;
+      color: #8c5219;
+      border-color: #f8d2b0;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border-color: var(--border-soft);
+      color: var(--text-muted);
+    }
+
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 0.78rem;
+    }
+
+    /* Container & Tabs */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+      background: var(--bg-surface);
+      padding: 8px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-btn {
+      flex: 1 1 180px;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #efe6fc, #fce7f1);
+      color: var(--accent-plum-dark);
+      border-color: #dcc9f5;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border-soft);
+    }
+
+    .card-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--accent-plum-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="color"],
+    select,
+    textarea {
+      font-family: inherit;
+      font-size: 0.88rem;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #dcd0ec;
+      background: #fcfaff;
+      color: var(--text-main);
+      width: 100%;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent-plum);
+      box-shadow: 0 0 0 3px rgba(155, 122, 199, 0.18);
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 82px;
+      resize: vertical;
+    }
+
+    /* Legal Banner */
+    .legal-box {
+      background: linear-gradient(135deg, #f4efff 0%, #fff4f8 100%);
+      border: 1px solid #dfd0f5;
+      border-left: 5px solid var(--accent-plum);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+    }
+
+    .legal-badge {
+      display: inline-block;
+      background: #e8dafc;
+      color: var(--accent-plum-dark);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    /* Hierarchy Styles */
+    .var-card {
+      border: 1px solid #dfd2f2;
+      background: #fdfbff;
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .var-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(90deg, #f3ebfd, #fff0f6);
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      margin-bottom: 12px;
+    }
+
+    .dim-box {
+      background: var(--bg-mint);
+      border: 1px solid #cceadc;
+      border-radius: var(--radius-md);
+      padding: 13px;
+      margin-top: 10px;
+      margin-left: 8px;
+    }
+
+    .ind-box {
+      background: var(--bg-sky);
+      border: 1px solid #cde2fa;
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      margin-top: 9px;
+      margin-left: 10px;
+    }
+
+    .item-row {
+      display: grid;
+      grid-template-columns: 58px 1fr auto auto;
+      gap: 8px;
+      align-items: center;
+      background: #ffffff;
+      border: 1px solid #e4dbf2;
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      margin-top: 7px;
+    }
+
+    .item-code {
+      font-weight: 700;
+      font-size: 0.8rem;
+      color: var(--accent-plum-dark);
+      background: #f3ebfd;
+      padding: 4px 6px;
+      border-radius: 6px;
+      text-align: center;
+    }
+
+    /* Likert 1-5 Visual Scale Cards */
+    .likert-scale-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(150px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .likert-scale-grid {
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      }
+      .item-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .likert-anchor-card {
+      border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-soft);
+      background: #fff;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.15s ease;
+    }
+
+    .likert-anchor-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .likert-score-pill {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #2d2638;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .likert-img-frame {
+      width: 100%;
+      height: 92px;
+      border-radius: var(--radius-sm);
+      background: #faf6ff;
+      border: 1px dashed #d5c5eb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .likert-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .likert-img-placeholder {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 6px;
+    }
+
+    /* Questionnaire Preview */
+    .preview-sheet {
+      background: #ffffff;
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .preview-question {
+      border: 1px solid #ece4f7;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      background: #fdfcff;
+    }
+
+    .preview-options {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    @media (max-width: 720px) {
+      .preview-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .radio-option {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 6px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #e2d8f0;
+      background: #fff;
+      cursor: pointer;
+      font-size: 0.78rem;
+      text-align: center;
+      transition: all 0.14s ease;
+    }
+
+    .radio-option.selected {
+      border-color: var(--accent-plum-dark);
+      background: #f3ebfd;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px rgba(139, 107, 177, 0.22);
+    }
+
+    .radio-option img {
+      width: 38px;
+      height: 38px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #e4dcf0;
+    }
+
+    /* APA 7 Table */
+    table.apa-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 10px;
+    }
+
+    table.apa-table th {
+      border-top: 2px solid #222;
+      border-bottom: 1px solid #222;
+      padding: 8px 10px;
+      text-align: left;
+      background: #faf7fe;
+    }
+
+    table.apa-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid #e6e0ee;
+      vertical-align: top;
+    }
+
+    table.apa-table tr:last-child td {
+      border-bottom: 2px solid #222;
+    }
+
+    .stats-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-pill {
+      background: var(--bg-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-plum-dark);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 99;
+      background: #2f263d;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.84rem;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media print {
+      .topbar, .tabs, .no-print {
+        display: none !important;
+      }
+      body {
+        background: #fff;
+      }
+      .tab-panel {
+        display: block !important;
+      }
+      .card, .preview-sheet {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <div class="brand-badge">LS·DL</div>
+      <div>
+        <div class="brand-title">LikertStudio DL · Generador de Cuestionarios Metodológicos (1–5)</div>
+        <div class="brand-sub">Variables, Dimensiones e Indicadores · Escala Visual JPG · Confidencialidad DL · Exportación APA 7</div>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button class="btn-mint btn-sm" onclick="loadDemoData()">Cargar ejemplo</button>
+      <button class="btn-sky btn-sm" onclick="exportJSON()">Guardar JSON</button>
+      <button class="btn-peach btn-sm" onclick="document.getElementById('jsonImportInput').click()">Importar JSON</button>
+      <input type="file" id="jsonImportInput" accept=".json,application/json" style="display:none" onchange="importJSON(event)" />
+      <button class="btn-primary btn-sm" onclick="exportWordAPA7()">Exportar Word (.doc APA 7)</button>
+      <button class="btn-ghost btn-sm" onclick="window.print()">Imprimir / PDF</button>
+      <button class="btn-rose btn-sm" onclick="clearAllConfirm()">Limpiar</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs no-print" role="tablist">
+      <button class="tab-btn active" data-tab="tab-config" onclick="switchTab('tab-config')">1. Datos y Confidencialidad (DL)</button>
+      <button class="tab-btn" data-tab="tab-matriz" onclick="switchTab('tab-matriz')">2. Variables, Dimensiones e Indicadores</button>
+      <button class="tab-btn" data-tab="tab-escala" onclick="switchTab('tab-escala')">3. Escala Likert (1–5) e Imágenes JPG</button>
+      <button class="tab-btn" data-tab="tab-vista" onclick="switchTab('tab-vista')">4. Vista Previa y Exportación APA 7</button>
+    </nav>
+
+    <!-- TAB 1: CONFIGURACIÓN Y DL -->
+    <section id="tab-config" class="tab-panel active">
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Datos Generales del Estudio y Cuestionario</h2>
+          <div class="stats-strip" id="summaryStats"></div>
+        </div>
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="cfgInstitution">Institución / Universidad / Facultad</label>
+            <input type="text" id="cfgInstitution" placeholder="Ej. Universidad Nacional Santiago Antúnez de Mayolo" oninput="syncMeta()" />
+          </div>
+          <div class="form-group">
+            <label for="cfgTitle">Título del Cuestionario</label>
+            <input type="text" id="cfgTitle" placeholder="Ej. Escala de Percepción sobre Gestión del Conocimiento e Innovación" oninput="syncMeta()" />
+          </div>
+          <div class="form-group">
+            <label for="cfgAuthor">Investigador(a) / Responsable</label>
+            <input type="text" id="cfgAuthor" placeholder="Ej. Bach. / Investigador(a) Principal" oninput="syncMeta()" />
+          </div>
+          <div class="form-group">
+            <label for="cfgPopulation">Población / Participantes Objetivo</label>
+            <input type="text" id="cfgPopulation" placeholder="Ej. Colaboradores administrativos o usuarios del servicio" oninput="syncMeta()" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="cfgInstruction">Instrucción General para Responder</label>
+          <textarea id="cfgInstruction" oninput="syncMeta()" placeholder="Indique cómo debe responder el participante utilizando la escala del 1 al 5..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>Campos Sociodemográficos / Filtro Inicial (separados por coma)</label>
+          <input type="text" id="cfgDemographics" oninput="syncMeta()" placeholder="Ej. Edad, Sexo / Género, Área o cargo, Tiempo de experiencia" />
+          <span class="hint">Aparecerán al inicio del cuestionario antes de los ítems Likert.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">Incorporación del Decreto Legislativo sobre Confidencialidad de la Información</h2>
+          <div class="toolbar-actions">
+            <button class="btn-sky btn-sm" onclick="applyLegalPreset('tesis')">Plantilla Tesis / Académica</button>
+            <button class="btn-mint btn-sm" onclick="applyLegalPreset('institucional')">Plantilla Institucional</button>
+            <button class="btn-peach btn-sm" onclick="applyLegalPreset('anonima')">Plantilla Anónima Estricta</button>
+          </div>
+        </div>
+
+        <div class="legal-box">
+          <span class="legal-badge">MARCO LEGAL Y CONFIDENCIALIDAD</span>
+          <div class="grid-2" style="margin-top:8px;">
+            <div class="form-group">
+              <label for="cfgDLCode">Decreto Legislativo / Norma Referencial</label>
+              <input type="text" id="cfgDLCode" oninput="syncMeta()" placeholder="Ej. Decreto Legislativo N.° 1353 y Ley N.° 29733" />
+            </div>
+            <div class="form-group">
+              <label for="cfgDLScope">Finalidad y Custodia de los Datos</label>
+              <input type="text" id="cfgDLScope" oninput="syncMeta()" placeholder="Ej. Uso exclusivamente estadístico, académico y confidencial" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-bottom:4px;">
+            <label for="cfgDLText">Cláusula de Confidencialidad y Consentimiento Informado</label>
+            <textarea id="cfgDLText" style="min-height:110px;" oninput="syncMeta()"></textarea>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; margin-top:8px; cursor:pointer;">
+            <input type="checkbox" id="cfgRequireConsent" checked onchange="syncMeta()" />
+            <span>Solicitar casilla de aceptación de confidencialidad y consentimiento antes de habilitar respuestas en la vista previa</span>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MATRIZ OPERACIONAL -->
+    <section id="tab-matriz" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Matriz Jerárquica: Variables → Dimensiones → Indicadores → Ítems</h2>
+            <p class="hint">Estructura tu operacionalización y genera ítems Likert (1–5) vinculados a cada indicador.</p>
+          </div>
+          <button class="btn-primary" onclick="addVariable()">+ Nueva Variable</button>
+        </div>
+        <div id="variablesContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: ESCALA LIKERT 1-5 E IMÁGENES JPG -->
+    <section id="tab-escala" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Configuración de Escala Likert (1–5) e Imágenes JPG</h2>
+            <p class="hint">Personaliza las etiquetas, colores pastel y sube imágenes .JPG (o .PNG/.WEBP) para cada nivel del 1 al 5.</p>
+          </div>
+          <div class="toolbar-actions">
+            <select id="presetScaleSelect" onchange="applyScalePreset(this.value)" style="width:auto;">
+              <option value="">-- Plantillas de escala 1–5 --</option>
+              <option value="acuerdo">Acuerdo (1: Totalmente en desacuerdo … 5: Totalmente de acuerdo)</option>
+              <option value="frecuencia">Frecuencia (1: Nunca … 5: Siempre)</option>
+              <option value="satisfaccion">Satisfacción (1: Muy insatisfecho/a … 5: Muy satisfecho/a)</option>
+              <option value="importancia">Importancia / Calidad (1: Muy baja … 5: Muy alta)</option>
+            </select>
+            <button class="btn-rose btn-sm" onclick="clearAllScaleImages()">Quitar todas las imágenes</button>
+          </div>
+        </div>
+
+        <div id="likertScaleCards" class="likert-scale-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: VISTA PREVIA Y EXPORTACIÓN APA 7 -->
+    <section id="tab-vista" class="tab-panel">
+      <div class="card no-print">
+        <div class="card-header">
+          <h2 class="card-title">Simulación Interactiva y Exportación Metodológica (APA 7)</h2>
+          <div class="toolbar-actions">
+            <button class="btn-mint btn-sm" onclick="simulateRandomResponses()">Simular respuestas (1–5)</button>
+            <button class="btn-ghost btn-sm" onclick="resetSimulation()">Limpiar respuestas</button>
+            <button class="btn-primary btn-sm" onclick="exportWordAPA7()">Descargar Word (.doc APA 7)</button>
+          </div>
+        </div>
+        <div id="simulationSummary" class="hint">Responde ítems en la vista previa o simula respuestas para ver el puntaje promedio por variable.</div>
+      </div>
+
+      <div class="preview-sheet" id="questionnairePreview"></div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="card-header">
+          <h2 class="card-title">Tabla Resumen de Operacionalización e Ítems (Formato APA 7)</h2>
+        </div>
+        <div id="apaTableContainer"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "likert_studio_dl_state_v1";
+
+    const SCALE_PRESETS = {
+      acuerdo: [
+        "Totalmente en desacuerdo",
+        "En desacuerdo",
+        "Ni de acuerdo ni en desacuerdo",
+        "De acuerdo",
+        "Totalmente de acuerdo"
+      ],
+      frecuencia: [
+        "Nunca",
+        "Casi nunca",
+        "A veces",
+        "Casi siempre",
+        "Siempre"
+      ],
+      satisfaccion: [
+        "Muy insatisfecho/a",
+        "Insatisfecho/a",
+        "Neutral",
+        "Satisfecho/a",
+        "Muy satisfecho/a"
+      ],
+      importancia: [
+        "Muy deficiente / Muy bajo",
+        "Deficiente / Bajo",
+        "Regular / Moderado",
+        "Bueno / Alto",
+        "Excelente / Muy alto"
+      ]
+    };
+
+    const DEFAULT_PASTEL_COLORS = ["#ffdbe4", "#ffe8d1", "#fff6cc", "#dff5ea", "#dceeff"];
+
+    function uid(prefix = "id") {
+      return `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+    }
+
+    function createDefaultState() {
+      return {
+        meta: {
+          institution: "Universidad Nacional Santiago Antúnez de Mayolo",
+          title: "Cuestionario de Percepción sobre Calidad del Servicio y Compromiso Institucional",
+          author: "Equipo de Investigación Metodológica",
+          population: "Colaboradores y usuarios del área evaluada",
+          instruction: "Lea cada afirmación con atención y marque la alternativa del 1 al 5 que mejor refleje su percepción actual. No existen respuestas correctas o incorrectas.",
+          demographics: "Edad, Género, Área / dependencia, Antigüedad o vínculo",
+          dlCode: "Decreto Legislativo N.° 1353 y Ley N.° 29733",
+          dlScope: "Uso estrictamente académico, estadístico y confidencial",
+          dlText: "En cumplimiento de las disposiciones vigentes sobre protección de datos personales, transparencia y confidencialidad de la información (Decreto Legislativo N.° 1353 y Ley N.° 29733), se garantiza que los datos recogidos mediante este cuestionario serán tratados de forma estrictamente confidencial, agregados con fines exclusivamente estadísticos y de investigación, sin vulnerar la identidad ni la privacidad de los participantes.",
+          requireConsent: true
+        },
+        scale: [
+          { score: 1, label: "Totalmente en desacuerdo", color: "#ffdbe4", imageData: "" },
+          { score: 2, label: "En desacuerdo", color: "#ffe8d1", imageData: "" },
+          { score: 3, label: "Ni de acuerdo ni en desacuerdo", color: "#fff6cc", imageData: "" },
+          { score: 4, label: "De acuerdo", color: "#dff5ea", imageData: "" },
+          { score: 5, label: "Totalmente de acuerdo", color: "#dceeff", imageData: "" }
+        ],
+        variables: [
+          {
+            id: uid("var"),
+            name: "V1: Calidad del Servicio Percibida",
+            role: "Variable de estudio",
+            dimensions: [
+              {
+                id: uid("dim"),
+                name: "D1: Capacidad de Respuesta y Trato",
+                indicators: [
+                  {
+                    id: uid("ind"),
+                    name: "I1: Oportunidad en la atención",
+                    items: [
+                      { id: uid("itm"), text: "La atención recibida se brinda en tiempos oportunos y adecuados.", reversed: false },
+                      { id: uid("itm"), text: "El personal responde a las consultas con amabilidad y claridad.", reversed: false }
+                    ]
+                  },
+                  {
+                    id: uid("ind"),
+                    name: "I2: Seguimiento de solicitudes",
+                    items: [
+                      { id: uid("itm"), text: "Se realiza un seguimiento efectivo hasta resolver los requerimientos planteados.", reversed: false }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        responses: {},
+        consentAccepted: false
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        const base = createDefaultState();
+        return {
+          ...base,
+          ...parsed,
+          meta: { ...base.meta, ...(parsed.meta || {}) },
+          scale: Array.isArray(parsed.scale) && parsed.scale.length === 5 ? parsed.scale : base.scale,
+          variables: Array.isArray(parsed.variables) ? parsed.variables : base.variables,
+          responses: parsed.responses && typeof parsed.responses === "object" ? parsed.responses : {}
+        };
+      } catch (e) {
+        console.warn("Error leyendo localStorage:", e);
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast("Aviso: el tamaño de las imágenes excede el límite de localStorage; exporta en JSON.");
+      }
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    }
+
+    function escapeHTML(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function switchTab(tabId) {
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.tab === tabId);
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === tabId);
+      });
+      if (tabId === "tab-vista") {
+        renderPreviewAndAPA();
+      }
+    }
+
+    function populateMetaInputs() {
+      const m = state.meta;
+      document.getElementById("cfgInstitution").value = m.institution || "";
+      document.getElementById("cfgTitle").value = m.title || "";
+      document.getElementById("cfgAuthor").value = m.author || "";
+      document.getElementById("cfgPopulation").value = m.population || "";
+      document.getElementById("cfgInstruction").value = m.instruction || "";
+      document.getElementById("cfgDemographics").value = m.demographics || "";
+      document.getElementById("cfgDLCode").value = m.dlCode || "";
+      document.getElementById("cfgDLScope").value = m.dlScope || "";
+      document.getElementById("cfgDLText").value = m.dlText || "";
+      document.getElementById("cfgRequireConsent").checked = Boolean(m.requireConsent);
+    }
+
+    function syncMeta() {
+      state.meta = {
+        institution: document.getElementById("cfgInstitution").value,
+        title: document.getElementById("cfgTitle").value,
+        author: document.getElementById("cfgAuthor").value,
+        population: document.getElementById("cfgPopulation").value,
+        instruction: document.getElementById("cfgInstruction").value,
+        demographics: document.getElementById("cfgDemographics").value,
+        dlCode: document.getElementById("cfgDLCode").value,
+        dlScope: document.getElementById("cfgDLScope").value,
+        dlText: document.getElementById("cfgDLText").value,
+        requireConsent: document.getElementById("cfgRequireConsent").checked
+      };
+      saveState();
+    }
+
+    function applyLegalPreset(type) {
+      const m = state.meta;
+      if (type === "tesis") {
+        m.dlCode = "Decreto Legislativo N.° 1353 y Ley N.° 29733 (Ley de Protección de Datos Personales)";
+        m.dlScope = "Finalidad exclusivamente académica y de investigación científica";
+        m.dlText = "En concordancia con el Decreto Legislativo N.° 1353 y la Ley N.° 29733, la información proporcionada en este cuestionario es estrictamente confidencial, anónima y será utilizada únicamente con fines académicos y de análisis estadístico en el marco de esta investigación. Su participación es libre y voluntaria.";
+      } else if (type === "institucional") {
+        m.dlCode = "Decreto Legislativo N.° 1353 y Ley N.° 29733";
+        m.dlScope = "Mejora continua, gestión institucional y diagnóstico organizacional";
+        m.dlText = "De conformidad con el Decreto Legislativo N.° 1353 y la Ley N.° 29733, los datos recopilados mediante la presente escala Likert (1–5) se resguardan bajo estricta reserva y confidencialidad. Los resultados se reportarán de manera consolidada y estadística para fines de diagnóstico y mejora institucional, sin identificación individual.";
+      } else {
+        m.dlCode = "Decreto Legislativo N.° 1353 y Ley N.° 29733";
+        m.dlScope = "Registro anónimo sin almacenamiento de datos identificatorios directos";
+        m.dlText = "Bajo el amparo del Decreto Legislativo N.° 1353 y la Ley N.° 29733, este instrumento no solicita nombres, documentos de identidad ni correos electrónicos. Toda respuesta es confidencial y se procesa exclusivamente en conjunto para fines de estudio.";
+      }
+      populateMetaInputs();
+      saveState();
+      showToast("Plantilla de confidencialidad aplicada");
+    }
+
+    function countStats() {
+      let dims = 0, inds = 0, items = 0, imgs = 0;
+      state.variables.forEach(v => {
+        (v.dimensions || []).forEach(d => {
+          dims++;
+          (d.indicators || []).forEach(ind => {
+            inds++;
+            items += (ind.items || []).length;
+          });
+        });
+      });
+      state.scale.forEach(s => { if (s.imageData) imgs++; });
+      return {
+        variables: state.variables.length,
+        dimensions: dims,
+        indicators: inds,
+        items,
+        images: imgs
+      };
+    }
+
+    function updateStats() {
+      const s = countStats();
+      const el = document.getElementById("summaryStats");
+      if (el) {
+        el.innerHTML = `
+          <span class="stat-pill">${s.variables} Variables</span>
+          <span class="stat-pill">${s.dimensions} Dimensiones</span>
+          <span class="stat-pill">${s.indicators} Indicadores</span>
+          <span class="stat-pill">${s.items} Ítems (1–5)</span>
+          <span class="stat-pill">${s.images}/5 Imágenes JPG</span>
+        `;
+      }
+    }
+
+    /* MATRIZ CRUD */
+    function addVariable() {
+      const idx = state.variables.length + 1;
+      state.variables.push({
+        id: uid("var"),
+        name: `V${idx}: Nueva Variable`,
+        role: "Variable de estudio",
+        dimensions: [
+          {
+            id: uid("dim"),
+            name: `D1: Dimensión de V${idx}`,
+            indicators: [
+              {
+                id: uid("ind"),
+                name: "I1: Indicador observable",
+                items: [
+                  { id: uid("itm"), text: "", reversed: false }
+                ]
+              }
+            ]
+          }
+        ]
+      });
+      saveState();
+      renderMatrix();
+      showToast("Variable agregada");
+    }
+
+    function removeVariable(varId) {
+      if (state.variables.length <= 1) {
+        showToast("Debe existir al menos una variable");
+        return;
+      }
+      state.variables = state.variables.filter(v => v.id !== varId);
+      saveState();
+      renderMatrix();
+    }
+
+    function addDimension(varId) {
+      const v = state.variables.find(x => x.id === varId);
+      if (!v) return;
+      const dIdx = v.dimensions.length + 1;
+      v.dimensions.push({
+        id: uid("dim"),
+        name: `D${dIdx}: Nueva Dimensión`,
+        indicators: [
+          {
+            id: uid("ind"),
+            name: `I${dIdx}.1: Nuevo Indicador`,
+            items: [{ id: uid("itm"), text: "", reversed: false }]
+          }
+        ]
+      });
+      saveState();
+      renderMatrix();
+    }
+
+    function removeDimension(varId, dimId) {
+      const v = state.variables.find(x => x.id === varId);
+      if (!v) return;
+      if (v.dimensions.length <= 1) {
+        showToast("Cada variable debe conservar al menos una dimensión");
+        return;
+      }
+      v.dimensions = v.dimensions.filter(d => d.id !== dimId);
+      saveState();
+      renderMatrix();
+    }
+
+    function addIndicator(varId, dimId) {
+      const v = state.variables.find(x => x.id === varId);
+      const d = v?.dimensions.find(x => x.id === dimId);
+      if (!d) return;
+      const iIdx = d.indicators.length + 1;
+      d.indicators.push({
+        id: uid("ind"),
+        name: `I${iIdx}: Nuevo Indicador`,
+        items: [{ id: uid("itm"), text: "", reversed: false }]
+      });
+      saveState();
+      renderMatrix();
+    }
+
+    function removeIndicator(varId, dimId, indId) {
+      const v = state.variables.find(x => x.id === varId);
+      const d = v?.dimensions.find(x => x.id === dimId);
+      if (!d) return;
+      if (d.indicators.length <= 1) {
+        showToast("Cada dimensión debe conservar al menos un indicador");
+        return;
+      }
+      d.indicators = d.indicators.filter(i => i.id !== indId);
+      saveState();
+      renderMatrix();
+    }
+
+    function addItem(varId, dimId, indId, suggestedText = "") {
+      const v = state.variables.find(x => x.id === varId);
+      const d = v?.dimensions.find(x => x.id === dimId);
+      const ind = d?.indicators.find(x => x.id === indId);
+      if (!ind) return;
+      ind.items.push({
+        id: uid("itm"),
+        text: suggestedText,
+        reversed: false
+      });
+      saveState();
+      renderMatrix();
+    }
+
+    function generateItemFromIndicator(varId, dimId, indId) {
+      const v = state.variables.find(x => x.id === varId);
+      const d = v?.dimensions.find(x => x.id === dimId);
+      const ind = d?.indicators.find(x => x.id === indId);
+      if (!ind) return;
+      const cleanInd = ind.name.replace(/^I\d+(\.\d+)?\s*:\s*/i, "").trim() || "este aspecto";
+      const phrase = `Se evidencia adecuadamente ${cleanInd.charAt(0).toLowerCase() + cleanInd.slice(1)} en las actividades evaluadas.`;
+      addItem(varId, dimId, indId, phrase);
+      showToast("Ítem redactado desde el indicador");
+    }
+
+    function removeItem(varId, dimId, indId, itemId) {
+      const v = state.variables.find(x => x.id === varId);
+      const d = v?.dimensions.find(x => x.id === dimId);
+      const ind = d?.indicators.find(x => x.id === indId);
+      if (!ind) return;
+      ind.items = ind.items.filter(it => it.id !== itemId);
+      delete state.responses[itemId];
+      saveState();
+      renderMatrix();
+    }
+
+    function updateField(pathType, ids, field, value) {
+      const v = state.variables.find(x => x.id === ids.varId);
+      if (!v) return;
+      if (pathType === "var") v[field] = value;
+      const d = v.dimensions.find(x => x.id === ids.dimId);
+      if (pathType === "dim" && d) d[field] = value;
+      const ind = d?.indicators.find(x => x.id === ids.indId);
+      if (pathType === "ind" && ind) ind[field] = value;
+      const itm = ind?.items.find(x => x.id === ids.itemId);
+      if (pathType === "itm" && itm) itm[field] = value;
+      saveState();
+    }
+
+    function renderMatrix() {
+      const container = document.getElementById("variablesContainer");
+      let globalItemNum = 0;
+
+      container.innerHTML = state.variables.map((v, vIdx) => `
+        <div class="var-card">
+          <div class="var-header">
+            <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1 1 360px; align-items:center;">
+              <input type="text" value="${escapeHTML(v.name)}" placeholder="Nombre de la variable"
+                style="max-width:340px; font-weight:700; background:#fff;"
+                oninput="updateField('var', {varId:'${v.id}'}, 'name', this.value)" />
+              <select style="max-width:190px; background:#fff;"
+                onchange="updateField('var', {varId:'${v.id}'}, 'role', this.value)">
+                <option value="Variable de estudio" ${v.role === "Variable de estudio" ? "selected" : ""}>Variable de estudio</option>
+                <option value="Variable independiente (X)" ${v.role === "Variable independiente (X)" ? "selected" : ""}>Variable independiente (X)</option>
+                <option value="Variable dependiente (Y)" ${v.role === "Variable dependiente (Y)" ? "selected" : ""}>Variable dependiente (Y)</option>
+                <option value="Constructo / Factor" ${v.role === "Constructo / Factor" ? "selected" : ""}>Constructo / Factor</option>
+              </select>
+            </div>
+            <div style="display:flex; gap:6px;">
+              <button class="btn-mint btn-sm" onclick="addDimension('${v.id}')">+ Dimensión</button>
+              <button class="btn-rose btn-sm" onclick="removeVariable('${v.id}')">Eliminar</button>
+            </div>
+          </div>
+
+          ${(v.dimensions || []).map((d, dIdx) => `
+            <div class="dim-box">
+              <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+                <input type="text" value="${escapeHTML(d.name)}" placeholder="Nombre de la dimensión"
+                  style="max-width:420px; font-weight:600; background:#fff;"
+                  oninput="updateField('dim', {varId:'${v.id}', dimId:'${d.id}'}, 'name', this.value)" />
+                <div style="display:flex; gap:6px;">
+                  <button class="btn-sky btn-sm" onclick="addIndicator('${v.id}', '${d.id}')">+ Indicador</button>
+                  <button class="btn-ghost btn-sm" onclick="removeDimension('${v.id}', '${d.id}')">Quitar dimensión</button>
+                </div>
+              </div>
+
+              ${(d.indicators || []).map((ind, iIdx) => `
+                <div class="ind-box">
+                  <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; align-items:center;">
+                    <input type="text" value="${escapeHTML(ind.name)}" placeholder="Nombre del indicador"
+                      style="max-width:410px; background:#fff;"
+                      oninput="updateField('ind', {varId:'${v.id}', dimId:'${d.id}', indId:'${ind.id}'}, 'name', this.value)" />
+                    <div style="display:flex; flex-wrap:wrap; gap:6px;">
+                      <button class="btn-primary btn-sm" onclick="addItem('${v.id}', '${d.id}', '${ind.id}')">+ Ítem</button>
+                      <button class="btn-peach btn-sm" onclick="generateItemFromIndicator('${v.id}', '${d.id}', '${ind.id}')">Sugerir ítem</button>
+                      <button class="btn-ghost btn-sm" onclick="removeIndicator('${v.id}', '${d.id}', '${ind.id}')">Quitar indicador</button>
+                    </div>
+                  </div>
+
+                  ${(ind.items || []).map(itm => {
+                    globalItemNum++;
+                    const code = `Q${String(globalItemNum).padStart(2, "0")}`;
+                    return `
+                      <div class="item-row">
+                        <span class="item-code">${code}</span>
+                        <input type="text" value="${escapeHTML(itm.text)}"
+                          placeholder="Redacte el enunciado o afirmación para evaluar en escala Likert (1–5)..."
+                          oninput="updateField('itm', {varId:'${v.id}', dimId:'${d.id}', indId:'${ind.id}', itemId:'${itm.id}'}, 'text', this.value)" />
+                        <label style="display:flex; align-items:center; gap:5px; font-size:0.76rem; white-space:nowrap; cursor:pointer;" title="Marcar si el ítem tiene redacción inversa para codificación psicométrica">
+                          <input type="checkbox" ${itm.reversed ? "checked" : ""}
+                            onchange="updateField('itm', {varId:'${v.id}', dimId:'${d.id}', indId:'${ind.id}', itemId:'${itm.id}'}, 'reversed', this.checked)" />
+                          Inverso [R]
+                        </label>
+                        <button class="btn-rose btn-sm" onclick="removeItem('${v.id}', '${d.id}', '${ind.id}', '${itm.id}')">×</button>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              `).join("")}
+            </div>
+          `).join("")}
+        </div>
+      `).join("");
+
+      updateStats();
+    }
+
+    /* ESCALA LIKERT 1-5 E IMÁGENES JPG */
+    function applyScalePreset(key) {
+      if (!key || !SCALE_PRESETS[key]) return;
+      const labels = SCALE_PRESETS[key];
+      state.scale = state.scale.map((s, idx) => ({
+        ...s,
+        label: labels[idx]
+      }));
+      saveState();
+      renderScaleEditor();
+      showToast("Etiquetas de escala 1–5 actualizadas");
+    }
+
+    function updateScaleLabel(idx, val) {
+      state.scale[idx].label = val;
+      saveState();
+    }
+
+    function updateScaleColor(idx, val) {
+      state.scale[idx].color = val;
+      saveState();
+      renderScaleEditor();
+    }
+
+    function handleScaleImageUpload(idx, event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("Selecciona un archivo de imagen válido (.jpg, .jpeg, .png, .webp)");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          // Comprime ligeramente a JPEG para mantener peso ligero en el HTML/JSON/Word
+          const maxSide = 260;
+          let { width, height } = img;
+          if (width > height && width > maxSide) {
+            height = Math.round((height * maxSide) / width);
+            width = maxSide;
+          } else if (height >= width && height > maxSide) {
+            width = Math.round((width * maxSide) / height);
+            height = maxSide;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+          const dataUrl = canvas.toDataURL("image/jpeg", 0.82);
+          state.scale[idx].imageData = dataUrl;
+          saveState();
+          renderScaleEditor();
+          showToast(`Imagen JPG asignada al nivel ${idx + 1}`);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeScaleImage(idx) {
+      state.scale[idx].imageData = "";
+      saveState();
+      renderScaleEditor();
+      showToast(`Imagen del nivel ${idx + 1} eliminada`);
+    }
+
+    function clearAllScaleImages() {
+      state.scale.forEach(s => { s.imageData = ""; });
+      saveState();
+      renderScaleEditor();
+      showToast("Imágenes de la escala limpiadas");
+    }
+
+    function renderScaleEditor() {
+      const container = document.getElementById("likertScaleCards");
+      container.innerHTML = state.scale.map((s, idx) => `
+        <div class="likert-anchor-card" style="background: linear-gradient(180deg, ${escapeHTML(s.color)}55 0%, #ffffff 65%);">
+          <div style="display:flex; width:100%; justify-content:space-between; align-items:center;">
+            <span class="likert-score-pill" style="background:${escapeHTML(s.color)};">${s.score}</span>
+            <input type="color" value="${escapeHTML(s.color)}" title="Color pastel del puntaje ${s.score}"
+              style="width:32px; height:26px; padding:2px; border-radius:6px; cursor:pointer;"
+              onchange="updateScaleColor(${idx}, this.value)" />
+          </div>
+
+          <div class="likert-img-frame">
+            ${s.imageData
+              ? `<img src="${s.imageData}" alt="Nivel ${s.score}" />`
+              : `<span class="likert-img-placeholder">Sin imagen JPG<br/>Nivel ${s.score}</span>`
+            }
+          </div>
+
+          <div style="display:flex; gap:5px; width:100%; justify-content:center;">
+            <button class="btn-sky btn-sm" style="flex:1; justify-content:center;"
+              onclick="document.getElementById('imgFile_${idx}').click()">Subir JPG</button>
+            ${s.imageData
+              ? `<button class="btn-rose btn-sm" onclick="removeScaleImage(${idx})" title="Quitar imagen">×</button>`
+              : ""
+            }
+          </div>
+          <input type="file" id="imgFile_${idx}" accept=".jpg,.jpeg,image/jpeg,image/*" style="display:none"
+            onchange="handleScaleImageUpload(${idx}, event)" />
+
+          <input type="text" value="${escapeHTML(s.label)}" placeholder="Etiqueta nivel ${s.score}"
+            style="text-align:center; font-size:0.82rem; font-weight:600;"
+            oninput="updateScaleLabel(${idx}, this.value)" />
+        </div>
+      `).join("");
+      updateStats();
+    }
+
+    /* VISTA PREVIA, SIMULACIÓN Y APA 7 */
+    function getFlatItems() {
+      const list = [];
+      let num = 0;
+      state.variables.forEach(v => {
+        (v.dimensions || []).forEach(d => {
+          (d.indicators || []).forEach(ind => {
+            (ind.items || []).forEach(itm => {
+              num++;
+              list.push({
+                num,
+                code: `Q${String(num).padStart(2, "0")}`,
+                variableId: v.id,
+                variableName: v.name,
+                variableRole: v.role,
+                dimensionName: d.name,
+                indicatorName: ind.name,
+                itemId: itm.id,
+                text: itm.text || "(Ítem sin redactar)",
+                reversed: Boolean(itm.reversed)
+              });
+            });
+          });
+        });
+      });
+      return list;
+    }
+
+    function selectResponse(itemId, score) {
+      if (state.meta.requireConsent && !state.consentAccepted) {
+        showToast("Acepta primero la cláusula de confidencialidad");
+        return;
+      }
+      state.responses[itemId] = score;
+      saveState();
+      renderPreviewAndAPA();
+    }
+
+    function simulateRandomResponses() {
+      if (state.meta.requireConsent) {
+        state.consentAccepted = true;
+      }
+      const flat = getFlatItems();
+      flat.forEach(it => {
+        state.responses[it.itemId] = Math.floor(Math.random() * 5) + 1;
+      });
+      saveState();
+      renderPreviewAndAPA();
+      showToast("Respuestas simuladas (1–5) generadas");
+    }
+
+    function resetSimulation() {
+      state.responses = {};
+      saveState();
+      renderPreviewAndAPA();
+      showToast("Respuestas limpiadas");
+    }
+
+    function renderPreviewAndAPA() {
+      const m = state.meta;
+      const flat = getFlatItems();
+      const demoFields = (m.demographics || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      const previewEl = document.getElementById("questionnairePreview");
+      previewEl.innerHTML = `
+        <div style="text-align:center; border-bottom:2px solid var(--border-soft); padding-bottom:16px; margin-bottom:18px;">
+          <div style="font-size:0.82rem; font-weight:700; color:var(--accent-plum-dark); text-transform:uppercase; letter-spacing:0.6px;">
+            ${escapeHTML(m.institution || "Institución Académica / Organizacional")}
+          </div>
+          <h3 style="font-size:1.25rem; margin:6px 0; color:var(--text-main);">
+            ${escapeHTML(m.title || "Cuestionario de Investigación")}
+          </h3>
+          <div class="hint">
+            Responsable: <strong>${escapeHTML(m.author || "—")}</strong> · Población: <strong>${escapeHTML(m.population || "—")}</strong>
+          </div>
+        </div>
+
+        <div class="legal-box">
+          <span class="legal-badge">${escapeHTML(m.dlCode || "Decreto Legislativo de Confidencialidad")}</span>
+          <div style="font-size:0.78rem; font-weight:600; color:var(--accent-plum-dark); margin-bottom:4px;">
+            Alcance: ${escapeHTML(m.dlScope || "Confidencialidad y uso estadístico")}
+          </div>
+          <p style="font-size:0.85rem; color:var(--text-main);">
+            ${escapeHTML(m.dlText || "")}
+          </p>
+          ${m.requireConsent ? `
+            <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.84rem; font-weight:700; cursor:pointer;">
+              <input type="checkbox" ${state.consentAccepted ? "checked" : ""}
+                onchange="state.consentAccepted = this.checked; saveState(); renderPreviewAndAPA();" />
+              <span>He leído y acepto las condiciones de confidencialidad y participación voluntaria.</span>
+            </label>
+          ` : ""}
+        </div>
+
+        ${demoFields.length ? `
+          <div style="background:var(--bg-soft); border:1px solid var(--border-soft); border-radius:var(--radius-md); padding:14px; margin-bottom:18px;">
+            <div style="font-size:0.88rem; font-weight:700; margin-bottom:10px; color:var(--accent-plum-dark);">Datos Generales / Sociodemográficos</div>
+            <div class="grid-2">
+              ${demoFields.map(f => `
+                <div class="form-group" style="margin-bottom:4px;">
+                  <label>${escapeHTML(f)}</label>
+                  <input type="text" placeholder="Complete ${escapeHTML(f.toLowerCase())}..." />
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        ` : ""}
+
+        <p style="background:var(--bg-peach); border:1px solid #f5d8bc; padding:11px 14px; border-radius:var(--radius-sm); font-size:0.86rem; margin-bottom:16px;">
+          <strong>Instrucción:</strong> ${escapeHTML(m.instruction || "")}
+        </p>
+
+        <div class="likert-scale-grid" style="margin-bottom:20px;">
+          ${state.scale.map(s => `
+            <div class="likert-anchor-card" style="background:${escapeHTML(s.color)}44; padding:9px;">
+              <span class="likert-score-pill" style="background:${escapeHTML(s.color)}; width:28px; height:28px; font-size:0.84rem;">${s.score}</span>
+              ${s.imageData ? `<img src="${s.imageData}" alt="${s.score}" style="width:46px; height:46px; object-fit:cover; border-radius:8px; border:1px solid #dfd3ee;" />` : ""}
+              <span style="font-size:0.77rem; font-weight:700;">${escapeHTML(s.label)}</span>
+            </div>
+          `).join("")}
+        </div>
+
+        ${flat.length === 0 ? `<p class="hint">No hay ítems registrados en la pestaña 2.</p>` : flat.map(it => {
+          const chosen = state.responses[it.itemId];
+          return `
+            <div class="preview-question">
+              <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                <span style="font-size:0.75rem; font-weight:700; color:var(--accent-plum-dark);">
+                  ${it.code} · ${escapeHTML(it.variableName)} / ${escapeHTML(it.dimensionName)} / ${escapeHTML(it.indicatorName)}
+                  ${it.reversed ? ' <span style="color:var(--accent-rose);">[Ítem Inverso - R]</span>' : ""}
+                </span>
+              </div>
+              <div style="font-size:0.92rem; font-weight:600; color:var(--text-main);">
+                ${escapeHTML(it.text)}
+              </div>
+              <div class="preview-options">
+                ${state.scale.map(s => {
+                  const isSel = Number(chosen) === Number(s.score);
+                  return `
+                    <div class="radio-option ${isSel ? "selected" : ""}" onclick="selectResponse('${it.itemId}', ${s.score})">
+                      ${s.imageData ? `<img src="${s.imageData}" alt="Nivel ${s.score}" />` : ""}
+                      <span style="display:inline-block; padding:1px 7px; border-radius:999px; background:${escapeHTML(s.color)}; font-weight:800;">${s.score}</span>
+                      <span>${escapeHTML(s.label)}</span>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      `;
+
+      // Resumen de simulación
+      const answeredCount = flat.filter(it => state.responses[it.itemId] !== undefined).length;
+      const simEl = document.getElementById("simulationSummary");
+      if (answeredCount > 0) {
+        const varSummaries = state.variables.map(v => {
+          const vItems = flat.filter(f => f.variableId === v.id && state.responses[f.itemId] !== undefined);
+          if (!vItems.length) return `${escapeHTML(v.name)}: sin respuestas`;
+          const avg = vItems.reduce((acc, f) => {
+            const raw = Number(state.responses[f.itemId]);
+            const val = f.reversed ? (6 - raw) : raw;
+            return acc + val;
+          }, 0) / vItems.length;
+          return `<strong>${escapeHTML(v.name)}</strong>: media ${avg.toFixed(2)} / 5.00`;
+        });
+        simEl.innerHTML = `Respondidos: <strong>${answeredCount} / ${flat.length}</strong> ítems · ${varSummaries.join(" · ")}`;
+      } else {
+        simEl.textContent = "Responde ítems en la vista previa o simula respuestas para ver el puntaje promedio por variable.";
+      }
+
+      // Tabla APA 7
+      const apaEl = document.getElementById("apaTableContainer");
+      apaEl.innerHTML = `
+        <p style="font-size:0.84rem; margin-bottom:6px;">
+          <strong>Tabla 1.</strong> <em>Operacionalización de variables, dimensiones, indicadores e ítems en escala Likert (1–5).</em>
+        </p>
+        <table class="apa-table">
+          <thead>
+            <tr>
+              <th>Ítem</th>
+              <th>Variable</th>
+              <th>Dimensión</th>
+              <th>Indicador</th>
+              <th>Redacción del Ítem</th>
+              <th>Escala / Nota</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${flat.map(it => `
+              <tr>
+                <td><strong>${it.code}</strong></td>
+                <td>${escapeHTML(it.variableName)}</td>
+                <td>${escapeHTML(it.dimensionName)}</td>
+                <td>${escapeHTML(it.indicatorName)}</td>
+                <td>${escapeHTML(it.text)}</td>
+                <td>1–5${it.reversed ? " (Inverso)" : ""}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+        <p class="hint" style="margin-top:8px;">
+          <em>Nota.</em> Elaboración propia conforme al marco metodológico del estudio y confidencialidad bajo ${escapeHTML(m.dlCode || "normativa vigente")}.
+        </p>
+      `;
+    }
+
+    /* EXPORTACIÓN WORD (.doc APA 7) Y JSON */
+    function exportWordAPA7() {
+      const m = state.meta;
+      const flat = getFlatItems();
+
+      const scaleHeaderHtml = `
+        <table style="width:100%; border-collapse:collapse; margin:12px 0; font-size:10pt;">
+          <tr>
+            ${state.scale.map(s => `
+              <td style="border:1px solid #888; background:${escapeHTML(s.color)}; padding:6px; text-align:center; width:20%;">
+                <div><strong>${s.score}</strong></div>
+                ${s.imageData ? `<div><img src="${s.imageData}" width="44" height="44" style="border-radius:4px;" /></div>` : ""}
+                <div>${escapeHTML(s.label)}</div>
+              </td>
+            `).join("")}
+          </tr>
+        </table>
+      `;
+
+      const itemsHtml = flat.map(it => `
+        <p style="margin:8pt 0 2pt 0; font-size:11pt;">
+          <strong>${it.code}.</strong> ${escapeHTML(it.text)} ${it.reversed ? "<em>[Ítem inverso]</em>" : ""}
+          <span style="color:#555; font-size:9pt;"> (${escapeHTML(it.variableName)} — ${escapeHTML(it.dimensionName)} — ${escapeHTML(it.indicatorName)})</span>
+        </p>
+        <p style="margin:0 0 10pt 0; font-size:10pt; color:#333;">
+          ${state.scale.map(s => `[ ${s.score} ] ${escapeHTML(s.label)}`).join(" &nbsp;&nbsp; ")}
+        </p>
+      `).join("");
+
+      const apaTableRows = flat.map(it => `
+        <tr>
+          <td style="border-bottom:1px solid #ccc; padding:5px;">${it.code}</td>
+          <td style="border-bottom:1px solid #ccc; padding:5px;">${escapeHTML(it.variableName)}</td>
+          <td style="border-bottom:1px solid #ccc; padding:5px;">${escapeHTML(it.dimensionName)}</td>
+          <td style="border-bottom:1px solid #ccc; padding:5px;">${escapeHTML(it.indicatorName)}</td>
+          <td style="border-bottom:1px solid #ccc; padding:5px;">${escapeHTML(it.text)}</td>
+          <td style="border-bottom:1px solid #ccc; padding:5px;">1–5${it.reversed ? " (R)" : ""}</td>
+        </tr>
+      `).join("");
+
+      const docContent = `
+        <html xmlns:o="urn:schemas-microsoft-com:office:office"
+              xmlns:w="urn:schemas-microsoft-com:office:word"
+              xmlns="http://www.w3.org/TR/REC-html40">
+        <head>
+          <meta charset="utf-8" />
+          <title>${escapeHTML(m.title || "Cuestionario APA 7")}</title>
+          <style>
+            body {
+              font-family: "Times New Roman", Georgia, serif;
+              font-size: 12pt;
+              line-height: 2;
+              margin: 2.54cm;
+              color: #111;
+            }
+            h1, h2 {
+              font-family: "Times New Roman", Georgia, serif;
+              color: #111;
+            }
+            table.apa {
+              width: 100%;
+              border-collapse: collapse;
+              line-height: 1.35;
+              font-size: 10pt;
+            }
+            table.apa th {
+              border-top: 1.5pt solid #000;
+              border-bottom: 1pt solid #000;
+              padding: 6px;
+              text-align: left;
+            }
+            table.apa tr:last-child td {
+              border-bottom: 1.5pt solid #000;
+            }
+          </style>
+        </head>
+        <body>
+          <p style="text-align:center; font-weight:bold; margin-bottom:4pt;">${escapeHTML(m.institution || "")}</p>
+          <h1 style="text-align:center; font-size:14pt; margin:0 0 8pt 0;">${escapeHTML(m.title || "Cuestionario Likert (1–5)")}</h1>
+          <p style="text-align:center; font-size:10.5pt; line-height:1.4; margin-bottom:14pt;">
+            <strong>Autor/a:</strong> ${escapeHTML(m.author || "")} &nbsp;|&nbsp;
+            <strong>Población:</strong> ${escapeHTML(m.population || "")}
+          </p>
+
+          <h2 style="font-size:12pt; margin-bottom:4pt;">Confidencialidad y Protección de Datos (${escapeHTML(m.dlCode || "")})</h2>
+          <p style="font-size:11pt; line-height:1.5; background:#f8f5fc; padding:10px; border-left:3pt solid #6c4d93;">
+            ${escapeHTML(m.dlText || "")}
+          </p>
+
+          <p style="font-size:11pt; line-height:1.5; margin-top:10pt;">
+            <strong>Instrucciones:</strong> ${escapeHTML(m.instruction || "")}
+          </p>
+
+          ${scaleHeaderHtml}
+          ${itemsHtml}
+
+          <br clear="all" style="page-break-before:always" />
+
+          <p style="font-weight:bold; margin-bottom:2pt;">Tabla 1</p>
+          <p style="font-style:italic; margin-top:0; margin-bottom:8pt;">Matriz de variables, dimensiones, indicadores e ítems (escala 1–5)</p>
+          <table class="apa">
+            <thead>
+              <tr>
+                <th>Ítem</th>
+                <th>Variable</th>
+                <th>Dimensión</th>
+                <th>Indicador</th>
+                <th>Enunciado</th>
+                <th>Escala</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${apaTableRows}
+            </tbody>
+          </table>
+          <p style="font-size:10pt; line-height:1.4; margin-top:6pt;">
+            <em>Nota.</em> Instrumento estructurado bajo lineamientos metodológicos y confidencialidad conforme a ${escapeHTML(m.dlCode || "normativa vigente")}.
+          </p>
+        </body>
+        </html>
+      `;
+
+      const blob = new Blob(["\ufeff", docContent], { type: "application/msword;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      const safeName = (m.title || "cuestionario_likert_apa7").toLowerCase().replace(/[^a-z0-9]+/gi, "_").slice(0, 45);
+      a.href = url;
+      a.download = `${safeName}_APA7.doc`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Documento Word (.doc APA 7) exportado");
+    }
+
+    function exportJSON() {
+      const jsonStr = JSON.stringify(state, null, 2);
+      const blob = new Blob([jsonStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "likert_studio_dl_proyecto.json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("Proyecto guardado en JSON");
+    }
+
+    function importJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const base = createDefaultState();
+          state = {
+            ...base,
+            ...data,
+            meta: { ...base.meta, ...(data.meta || {}) },
+            scale: Array.isArray(data.scale) && data.scale.length === 5 ? data.scale : base.scale,
+            variables: Array.isArray(data.variables) && data.variables.length ? data.variables : base.variables,
+            responses: data.responses && typeof data.responses === "object" ? data.responses : {}
+          };
+          saveState();
+          populateMetaInputs();
+          renderMatrix();
+          renderScaleEditor();
+          renderPreviewAndAPA();
+          showToast("Proyecto JSON importado correctamente");
+        } catch (err) {
+          showToast("El archivo JSON no es válido");
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = "";
+    }
+
+    function loadDemoData() {
+      state = createDefaultState();
+      state.variables.push({
+        id: uid("var"),
+        name: "V2: Cultura de Innovación y Mejora",
+        role: "Variable de estudio",
+        dimensions: [
+          {
+            id: uid("dim"),
+            name: "D1: Apertura al Cambio",
+            indicators: [
+              {
+                id: uid("ind"),
+                name: "I1: Adopción de herramientas digitales",
+                items: [
+                  { id: uid("itm"), text: "Se incorporan herramientas digitales que facilitan el trabajo diario.", reversed: false },
+                  { id: uid("itm"), text: "Existen resistencias innecesarias ante mejoras en los procesos.", reversed: true }
+                ]
+              }
+            ]
+          }
+        ]
+      });
+      saveState();
+      populateMetaInputs();
+      renderMatrix();
+      renderScaleEditor();
+      renderPreviewAndAPA();
+      showToast("Ejemplo metodológico cargado");
+    }
+
+    function clearAllConfirm() {
+      if (!confirm("¿Deseas restablecer el cuestionario a su estado inicial?")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      state = createDefaultState();
+      populateMetaInputs();
+      renderMatrix();
+      renderScaleEditor();
+      renderPreviewAndAPA();
+      showToast("Cuestionario reiniciado");
+    }
+
+    // Inicialización
+    populateMetaInputs();
+    renderMatrix();
+    renderScaleEditor();
+    renderPreviewAndAPA();
+  </script>
+</body>
+</html>
